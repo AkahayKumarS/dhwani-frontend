@@ -165,8 +165,9 @@ export default function PlaylistDetail() {
         ) : (
           <div className="glass-card overflow-hidden">
             {songs.map((song, i) => (
-              <div key={song.id} className="flex items-center group">
-                <div className="flex-1">
+              <div key={song.id} className="flex items-center px-2 sm:px-3">
+                {/* Important: min-w-0 prevents overflow */}
+                <div className="flex-1 min-w-0">
                   <SongRow
                     song={{
                       ...song,
@@ -178,12 +179,19 @@ export default function PlaylistDetail() {
                   />
                 </div>
 
+                {/* Always visible on mobile, hover-only on desktop */}
                 <button
                   onClick={() => removeSong(song.id)}
-                  className="p-2 mr-2 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-all"
+                  className="
+                    p-2
+                    text-muted-foreground
+                    hover:text-destructive
+                    sm:opacity-0 sm:group-hover:opacity-100
+                    transition
+                  "
                   title="Remove from playlist"
                 >
-                  <X size={16} />
+                  <X size={18} />
                 </button>
               </div>
             ))}

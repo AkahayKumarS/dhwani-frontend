@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { api } from "@/lib/api";
 import { useLoading } from "@/hooks/useLoading";
 import { toast } from "sonner";
+import PageLoader from "@/components/PageLoader";
 
 type Tab = "songs" | "artists" | "albums";
 
@@ -28,13 +29,16 @@ export default function LibraryPage() {
   const { withLoading } = useLoading();
   const [playlists, setPlaylists] = useState<any[]>([]);
   const [playlistModal, setPlaylistModal] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   /* ================= FETCH SONGS ================= */
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const songsData = await withLoading(() => api.getSongs());
+        setLoading(true);
+
+        const songsData = await api.getSongs();
         const favData = await api.getFavorites();
         const playlistsData = await api.getPlaylists();
 
@@ -43,6 +47,8 @@ export default function LibraryPage() {
         setPlaylists(playlistsData);
       } catch {
         toast.error("Failed to load library");
+      } finally {
+        setLoading(false);
       }
     };
 
@@ -135,34 +141,40 @@ export default function LibraryPage() {
 
         {/* SONGS TAB */}
         {tab === "songs" && (
-          <div className="glass-card overflow-hidden">
-            {filtered.length === 0 ? (
-              <p className="p-6 text-center text-muted-foreground text-sm">
-                No songs found
-              </p>
+          <>
+            {loading ? (
+              <PageLoader />
             ) : (
-              filtered.map((song, i) => (
-                <motion.div
-                  key={song.id}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: i * 0.02 }}
-                >
-                  <SongRow
-                    song={{
-                      ...song,
-                      isLiked: favorites.includes(song.id),
-                    }}
-                    index={i + 1}
-                    showIndex
-                    showAddToPlaylist
-                    onLike={() => toggleLike(song.id)}
-                    onAddToPlaylist={() => setPlaylistModal(song.id)}
-                  />
-                </motion.div>
-              ))
+              <div className="glass-card overflow-hidden">
+                {filtered.length === 0 ? (
+                  <p className="p-6 text-center text-muted-foreground text-sm">
+                    No songs found
+                  </p>
+                ) : (
+                  filtered.map((song, i) => (
+                    <motion.div
+                      key={song.id}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ delay: i * 0.02 }}
+                    >
+                      <SongRow
+                        song={{
+                          ...song,
+                          isLiked: favorites.includes(song.id),
+                        }}
+                        index={i + 1}
+                        showIndex
+                        showAddToPlaylist
+                        onLike={() => toggleLike(song.id)}
+                        onAddToPlaylist={() => setPlaylistModal(song.id)}
+                      />
+                    </motion.div>
+                  ))
+                )}
+              </div>
             )}
-          </div>
+          </>
         )}
 
         {/* ARTISTS TAB */}

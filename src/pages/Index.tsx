@@ -190,7 +190,7 @@ export default function Home() {
     setLoggingOut(true);
     setTimeout(() => {
       localStorage.clear();
-      window.location.href = "/login";
+      window.location.href = "/";
     }, 2000);
   };
 

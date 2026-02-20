@@ -76,7 +76,9 @@ export default function SettingsPage() {
 
           {/* Profile */}
           <button
-            onClick={() => navigate("/profile")}
+            onClick={() => {
+              navigate("/profile");
+            }}
             className="glass-card w-full p-4 flex items-center justify-between"
           >
             <div className="flex items-center gap-3">
@@ -250,7 +252,7 @@ export default function SettingsPage() {
               setLoggingOut(true);
               setTimeout(() => {
                 localStorage.clear();
-                window.location.href = "/login";
+                window.location.href = "/";
               }, 2000);
             }}
             className="w-full p-4 flex items-center justify-center gap-3 rounded-2xl bg-destructive/10 border border-destructive/20 text-destructive hover:bg-destructive hover:text-destructive-foreground transition-all duration-200 group"

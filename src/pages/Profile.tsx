@@ -10,6 +10,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
+import ProfileLoader from "@/components/ProfileLoader";
 
 export default function ProfilePage() {
   const navigate = useNavigate();
@@ -20,19 +21,29 @@ export default function ProfilePage() {
     playlists: 0,
     favorites: 0,
   });
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const loadProfile = async () => {
-      const me = await api.me();
-      const statsData = await api.libraryStats();
+      try {
+        setLoading(true);
 
-      setUser(me);
-      setStats(statsData);
+        const me = await api.me();
+        const statsData = await api.libraryStats();
+
+        setUser(me);
+        setStats(statsData);
+      } catch (error) {
+        console.error("Failed to load profile");
+      } finally {
+        setLoading(false);
+      }
     };
 
     loadProfile();
   }, []);
 
+  if (loading) return <ProfileLoader />;
   if (!user) return null;
 
   const initials = user.name
