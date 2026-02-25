@@ -12,6 +12,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { Play } from "lucide-react";
+import { usePlayer } from "@/contexts/PlayerContext";
 
 const presetColors = [
   "#FF4D8D",
@@ -41,7 +43,7 @@ export default function PlaylistsPage() {
   const [customColor, setCustomColor] = useState("#4CC9F0");
   const [useCustom, setUseCustom] = useState(false);
   const [open, setOpen] = useState(false);
-
+  // const { playPlaylist } = usePlayer();
   const activeColor = useCustom ? customColor : newColor;
 
   /* ================= FETCH PLAYLISTS ================= */
@@ -217,6 +219,27 @@ export default function PlaylistsPage() {
                     {pl.songIds?.length || 0} songs
                   </p>
                 </div>
+
+                {/* ▶ PLAY BUTTON */}
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    // playPlaylist(pl.id);
+                  }}
+                  className="
+                    w-10 h-10
+                    rounded-full
+                    bg-primary
+                    text-primary-foreground
+                    flex items-center justify-center
+                    shadow-lg
+                    hover:scale-105
+                    active:scale-95
+                    transition-all
+                  "
+                >
+                  <Play size={18} className="ml-0.5" />
+                </button>
               </motion.button>
             ))}
           </div>

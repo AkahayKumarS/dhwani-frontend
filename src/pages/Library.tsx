@@ -27,8 +27,6 @@ export default function LibraryPage() {
   const [tab, setTab] = useState<Tab>("songs");
   const [gridView, setGridView] = useState(false);
   const { withLoading } = useLoading();
-  const [playlists, setPlaylists] = useState<any[]>([]);
-  const [playlistModal, setPlaylistModal] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   /* ================= FETCH SONGS ================= */
@@ -40,11 +38,9 @@ export default function LibraryPage() {
 
         const songsData = await api.getSongs();
         const favData = await api.getFavorites();
-        const playlistsData = await api.getPlaylists();
 
         setSongs(songsData);
         setFavorites(favData.songIds || []);
-        setPlaylists(playlistsData);
       } catch {
         toast.error("Failed to load library");
       } finally {
@@ -80,16 +76,6 @@ export default function LibraryPage() {
       }
     } catch {
       toast.error("Failed to update favorite");
-    }
-  };
-
-  const addToPlaylist = async (playlistId: string, songId: string) => {
-    try {
-      await api.addSongToPlaylist(playlistId, songId);
-      toast.success("Added to playlist!");
-      setPlaylistModal(null);
-    } catch {
-      toast.error("Failed to add to playlist");
     }
   };
 
@@ -165,9 +151,8 @@ export default function LibraryPage() {
                         }}
                         index={i + 1}
                         showIndex
-                        showAddToPlaylist
+                        showAddToPlaylist // ✅ let SongRow handle modal
                         onLike={() => toggleLike(song.id)}
-                        onAddToPlaylist={() => setPlaylistModal(song.id)}
                       />
                     </motion.div>
                   ))
@@ -223,39 +208,6 @@ export default function LibraryPage() {
           </div>
         )}
       </div>
-      {/* Playlist Modal */}
-      {playlistModal && (
-        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50">
-          <div className="bg-card rounded-2xl w-full max-w-sm p-6">
-            <h3 className="text-lg font-bold mb-4">Add to Playlist</h3>
-
-            {playlists.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                No playlists available
-              </p>
-            ) : (
-              <div className="space-y-2">
-                {playlists.map((playlist) => (
-                  <button
-                    key={playlist.id}
-                    onClick={() => addToPlaylist(playlist.id, playlistModal)}
-                    className="w-full text-left px-4 py-2 rounded-lg bg-secondary hover:bg-secondary/70 transition"
-                  >
-                    {playlist.name}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            <button
-              onClick={() => setPlaylistModal(null)}
-              className="mt-4 w-full py-2 rounded-xl border"
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

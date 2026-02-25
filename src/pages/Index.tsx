@@ -21,7 +21,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import LogoutLoader from "@/components/LogoutLoader";
-import dhwaniLogo from "@/assets/dhwani-logo.png";
+import dhwaniLogo from "@/assets/dhwani-logo1.png";
 
 /* ─────────────── Empty State Component ─────────────── */
 function EmptyState({
@@ -253,14 +253,15 @@ export default function Home() {
               className="flex items-center gap-2"
             >
               <div className="flex items-center gap-2">
-                <img
+                <motion.img
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.6 }}
+                  whileHover={{ scale: 1.03 }}
                   src={dhwaniLogo}
-                  alt="Dhwani APP Logo"
-                  className="w-9 h-9 object-contain drop-shadow-lg"
+                  alt="Dhwani Logo"
+                  className="w-64 object-contain drop-shadow-2xl"
                 />
-                <span className="text-primary-foreground text-sm font-bold tracking-wide">
-                  Dhwani APP
-                </span>
               </div>
             </motion.div>
             {/* Right actions */}
@@ -296,21 +297,8 @@ export default function Home() {
             animate={{ opacity: 1, y: 0 }}
             className="max-w-lg mx-auto"
           >
-            {/* Badge */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.1 }}
-              className="inline-flex items-center gap-1.5 bg-primary-foreground/15 backdrop-blur-sm px-3 py-1 rounded-full mb-3"
-            >
-              <Sparkles size={11} className="text-primary-foreground/90" />
-              <span className="text-primary-foreground/80 text-[10px] font-semibold uppercase tracking-[0.15em]">
-                Feel the Rhythm of Life
-              </span>
-            </motion.div>
-
             {/* Main heading */}
-            <h1 className="text-3xl font-display font-bold text-primary-foreground tracking-tight leading-tight mb-1">
+            {/* <h1 className="text-3xl font-display font-bold text-primary-foreground tracking-tight leading-tight mb-1">
               Your Music,{" "}
               <span className="relative">
                 Your Way
@@ -325,7 +313,7 @@ export default function Home() {
 
             <p className="text-primary-foreground/55 text-sm max-w-[260px] leading-relaxed mb-6">
               Discover, organize, and enjoy your collection like never before.
-            </p>
+            </p> */}
 
             {/* CTAs */}
             <div className="flex gap-3 mb-8">

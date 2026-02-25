@@ -1,7 +1,8 @@
-import { Play, Pause, Heart, Music, ListPlus } from "lucide-react";
+import { Play, Pause, Heart, Music, ListPlus, X } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { usePlayer } from "@/contexts/PlayerContext";
 import { formatTime } from "@/data/mockData";
+import { useNavigate } from "react-router-dom";
 
 interface SongRowProps {
   song: {
@@ -17,6 +18,8 @@ interface SongRowProps {
   index?: number;
   showIndex?: boolean;
   showAddToPlaylist?: boolean;
+  showRemove?: boolean;
+  onRemove?: () => void;
   onLike?: () => void;
   onAddToPlaylist?: () => void;
 }
@@ -26,6 +29,8 @@ export default function SongRow({
   index,
   showIndex,
   showAddToPlaylist,
+  showRemove,
+  onRemove,
   onLike,
   onAddToPlaylist,
 }: SongRowProps) {
@@ -41,12 +46,11 @@ export default function SongRow({
   } = usePlayer();
 
   const [showMenu, setShowMenu] = useState(false);
-  const [openUpward, setOpenUpward] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
-
+  const navigate = useNavigate();
   const isActive = currentSong?.id === song.id;
 
-  // ✅ USE PROP isLiked IF PROVIDED
+  // USE PROP isLiked IF PROVIDED
   const liked =
     typeof song.isLiked === "boolean" ? song.isLiked : isFavorite(song.id);
 
@@ -61,24 +65,22 @@ export default function SongRow({
 
   const handleLike = () => {
     if (onLike) {
-      onLike(); // 🔥 Library mode
+      onLike(); // Library mode
     } else {
-      toggleFavorite(song.id); // 🔥 Player mode fallback
+      toggleFavorite(song.id); // Player mode fallback
     }
   };
 
-  useEffect(() => {
-    if (showMenu && buttonRef.current) {
-      const rect = buttonRef.current.getBoundingClientRect();
-      const spaceBelow = window.innerHeight - rect.bottom;
-      setOpenUpward(spaceBelow < 200);
+  const handleRowClick = () => {
+    if (isActive && isPlaying) {
+      navigate("/now-playing");
     }
-  }, [showMenu]);
+  };
 
   return (
     <div
       className={`relative flex items-center gap-3 p-3 rounded-xl transition-colors hover:bg-secondary/50 group ${
-        isActive ? "bg-primary/10" : ""
+        isActive && isPlaying ? "bg-primary/10" : ""
       }`}
     >
       {showIndex && (
@@ -117,10 +119,13 @@ export default function SongRow({
       </button>
 
       {/* Song Info */}
-      <div className="flex-1 min-w-0">
+      <div
+        className={`flex-1 min-w-0 ${isActive && isPlaying ? "hover:cursor-pointer" : ""}`}
+        onClick={handleRowClick}
+      >
         <p
           className={`text-sm font-medium truncate ${
-            isActive ? "text-primary" : ""
+            isActive && isPlaying ? "text-primary" : ""
           }`}
         >
           {song.title}
@@ -141,7 +146,7 @@ export default function SongRow({
         </button>
       )}
 
-      {/* ❤️ LIKE BUTTON */}
+      {/* LIKE BUTTON */}
       <button
         onClick={handleLike}
         className="opacity-0 group-hover:opacity-100 transition-opacity p-1"
@@ -159,52 +164,144 @@ export default function SongRow({
         {formatTime(song.durationInSeconds)}
       </span>
 
+      {/* REMOVE BUTTON (Playlist Mode) */}
+      {showRemove && (
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onRemove?.();
+          }}
+          className="
+      p-1
+      text-muted-foreground
+      hover:text-destructive
+      sm:opacity-0
+      sm:group-hover:opacity-100
+      transition-opacity
+    "
+          title="Remove from playlist"
+        >
+          <X size={16} />
+        </button>
+      )}
+
       {/* Playlist dropdown (PlayerContext fallback mode) */}
       {showMenu && !onAddToPlaylist && (
         <>
+          {/* Backdrop */}
           <div
-            className="fixed inset-0 z-40"
+            className="fixed inset-0 z-50 bg-primary/20 backdrop-blur-sm"
             onClick={() => setShowMenu(false)}
           />
-          <div
-            className={`absolute right-12 z-50 bg-card border border-border rounded-xl shadow-lg py-1 min-w-[180px] ${
-              openUpward ? "bottom-full mb-1" : "top-full mt-1"
-            }`}
-          >
-            <p className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-              Add to playlist
-            </p>
 
-            {playlists.length === 0 ? (
-              <p className="px-3 py-2 text-xs text-muted-foreground">
-                No playlists yet
-              </p>
-            ) : (
-              playlists.map((pl) => {
-                const alreadyIn = pl.songIds.includes(song.id);
-                return (
-                  <button
-                    key={pl.id}
-                    disabled={alreadyIn}
-                    onClick={() => {
-                      addSongToPlaylist(pl.id, song.id);
-                      setShowMenu(false);
-                    }}
-                    className={`w-full text-left px-3 py-2 text-sm flex items-center gap-2 transition-colors ${
+          {/* Modal */}
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center px-4">
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="
+          w-full
+          sm:max-w-md
+          bg-card
+          border border-border
+          rounded-t-3xl sm:rounded-2xl
+          shadow-2xl
+          max-h-[80vh]
+          flex flex-col
+          overflow-hidden
+          animate-in fade-in slide-in-from-bottom-5 duration-300
+        "
+            >
+              {/* Accent Header */}
+              <div className="bg-primary/10 border-b border-border p-6 pb-4">
+                <h3 className="text-xl font-semibold text-foreground">
+                  Add to Playlist
+                </h3>
+                <p className="text-sm text-muted-foreground mt-1 truncate">
+                  {song.title} • {song.artist}
+                </p>
+              </div>
+
+              {/* Playlist List */}
+              <div className="flex-1 overflow-y-auto p-4 space-y-2">
+                {playlists.length === 0 ? (
+                  <div className="text-center py-10 text-muted-foreground text-sm">
+                    No playlists available
+                  </div>
+                ) : (
+                  playlists.map((pl) => {
+                    const alreadyIn = pl.songIds.includes(song.id);
+
+                    return (
+                      <button
+                        key={pl.id}
+                        disabled={alreadyIn}
+                        onClick={() => {
+                          addSongToPlaylist(pl.id, song.id);
+                          setShowMenu(false);
+                        }}
+                        className={`
+                    w-full
+                    flex items-center gap-4
+                    px-4 py-3
+                    rounded-xl
+                    transition-all duration-200
+                    ${
                       alreadyIn
-                        ? "text-muted-foreground/50 cursor-default"
-                        : "hover:bg-secondary"
-                    }`}
-                  >
-                    <div
-                      className="w-3 h-3 rounded-sm"
-                      style={{ background: pl.color }}
-                    />
-                    <span className="truncate">{pl.name}</span>
-                  </button>
-                );
-              })
-            )}
+                        ? "bg-primary/10 text-muted-foreground cursor-default"
+                        : "bg-secondary hover:bg-primary/10 active:scale-[0.98]"
+                    }
+                  `}
+                      >
+                        {/* Playlist Color Indicator */}
+                        <div
+                          className="w-5 h-5 rounded-lg shadow-sm"
+                          style={{ background: pl.color }}
+                        />
+
+                        {/* Playlist Info */}
+                        <div className="flex-1 text-left">
+                          <p className="text-sm font-medium text-foreground truncate">
+                            {pl.name}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {pl.songIds.length} songs
+                          </p>
+                        </div>
+
+                        {/* Status */}
+                        {alreadyIn ? (
+                          <span className="text-xs font-medium px-2 py-1 rounded-full bg-primary text-primary-foreground">
+                            Added
+                          </span>
+                        ) : (
+                          <span className="text-xs text-primary font-medium">
+                            Add
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+
+              {/* Footer */}
+              <div className="p-4 border-t border-border">
+                <button
+                  onClick={() => setShowMenu(false)}
+                  className="
+              w-full
+              py-3
+              rounded-xl
+              bg-secondary
+              text-foreground
+              hover:bg-primary/10
+              transition
+            "
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
           </div>
         </>
       )}

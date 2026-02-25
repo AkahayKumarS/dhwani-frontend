@@ -4,6 +4,7 @@ import { Music, Mail, Lock, User, Eye, EyeOff } from "lucide-react";
 import { motion } from "framer-motion";
 import { api } from "@/lib/api";
 import { useLoading } from "@/hooks/useLoading";
+import dhwaniLogo from "@/assets/dhwani-logo.png";
 
 export default function SignupPage() {
   const navigate = useNavigate();
@@ -46,18 +47,26 @@ export default function SignupPage() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-6 gradient-hero">
       <motion.div
+        animate={{ scale: [1, 1.2, 1], opacity: [0.1, 0.25, 0.1] }}
+        transition={{ duration: 6, repeat: Infinity }}
+        className="absolute w-72 h-72 bg-primary rounded-full blur-3xl opacity-20"
+      />
+      <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         className="w-full max-w-sm"
       >
         <div className="flex flex-col items-center mb-8">
-          <div className="w-16 h-16 rounded-2xl bg-primary-foreground/20 backdrop-blur-sm flex items-center justify-center mb-4">
-            <Music size={32} className="text-primary-foreground" />
-          </div>
-          <h1 className="text-3xl font-display font-bold text-primary-foreground">
-            EchoVault
-          </h1>
-          <p className="text-primary-foreground/70 text-sm mt-1">
+          <motion.img
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.5 }}
+            src={dhwaniLogo}
+            alt="Dhwani Logo"
+            className=" object-contain drop-shadow-2xl mb-3"
+          />
+
+          <p className="text-primary-foreground/70 text-xl mt-1">
             Create your account
           </p>
         </div>

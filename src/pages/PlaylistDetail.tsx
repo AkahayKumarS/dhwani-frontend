@@ -165,35 +165,18 @@ export default function PlaylistDetail() {
         ) : (
           <div className="glass-card overflow-hidden">
             {songs.map((song, i) => (
-              <div key={song.id} className="flex items-center px-2 sm:px-3">
-                {/* Important: min-w-0 prevents overflow */}
-                <div className="flex-1 min-w-0">
-                  <SongRow
-                    song={{
-                      ...song,
-                      isLiked: favorites.includes(song.id),
-                    }}
-                    index={i + 1}
-                    showIndex
-                    onLike={() => toggleLike(song.id)}
-                  />
-                </div>
-
-                {/* Always visible on mobile, hover-only on desktop */}
-                <button
-                  onClick={() => removeSong(song.id)}
-                  className="
-                    p-2
-                    text-muted-foreground
-                    hover:text-destructive
-                    sm:opacity-0 sm:group-hover:opacity-100
-                    transition
-                  "
-                  title="Remove from playlist"
-                >
-                  <X size={18} />
-                </button>
-              </div>
+              <SongRow
+                key={song.id}
+                song={{
+                  ...song,
+                  isLiked: favorites.includes(song.id),
+                }}
+                index={i + 1}
+                showIndex
+                showRemove //
+                onRemove={() => removeSong(song.id)}
+                onLike={() => toggleLike(song.id)}
+              />
             ))}
           </div>
         )}
